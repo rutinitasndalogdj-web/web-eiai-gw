@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>AI Serbaguna · Asisten Cerdas</title>
+  <!-- Font Awesome untuk ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      margin: 0;
+    }
+
+    /* wadah utama kaca */
+    .glass-panel {
+      width: 100%;
+      max-width: 800px;
+      height: 90vh;
+      max-height: 850px;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    /* header */
+    .ai-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ai-avatar {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: white;
+      box-shadow: 0 8px 18px rgba(99, 102, 241, 0.5);
+    }
+
+    .ai-title h2 {
+      font-weight: 600;
+      font-size: 1.4rem;
+      color: #f1f5f9;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+    }
+
+    .ai-title p {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: scale(1.05);
+    }
+
+    /* area chat */
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      background: transparent;
+      scroll-behavior: smooth;
+    }
+
+    .chat-container::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .chat-container::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+    }
+
+    .chat-container::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.5);
+      border-radius: 10px;
+    }
+
+    .message {
+      display: flex;
+      gap: 10px;
+      animation: fadeInUp 0.25s ease;
+    }
+
+    .message.user {
+      justify-content: flex-end;
+    }
+
+    .message-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .user .message-avatar {
+      background: #475569;
+      order: 2;
+    }
+
+    .bubble {
+      max-width: 80%;
+      padding: 14px 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .user .bubble {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      border-bottom-right-radius: 6px;
+    }
+
+    .ai .bubble {
+      border-bottom-left-radius: 6px;
+      background: rgba(30, 41, 59, 0.7);
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 6px;
+      padding: 6px 0;
+    }
+
+    .typing-indicator span {
+      width: 7px;
+      height: 7px;
+      background: #94a3b8;
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+      40% { transform: scale(1.2); opacity: 1; background: #a78bfa; }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* footer input */
+    .chat-footer {
+      padding: 16px 20px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(12px);
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 40px;
+      padding: 6px 6px 6px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: border 0.2s;
+    }
+
+    .input-wrapper:focus-within {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+    }
+
+    #userInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f1f5f9;
+      font-size: 0.95rem;
+      padding: 12px 0;
+      resize: none;
+      font-family: inherit;
+    }
+
+    #userInput::placeholder {
+      color: #64748b;
+      font-weight: 300;
+    }
+
+    .send-btn {
+      background: #6366f1;
+      border: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      color: white;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.5);
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover {
+      background: #4f46e5;
+      transform: scale(1.03);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.5;
+      background: #4b5563;
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    .feature-chips {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(4px);
+    }
+
+    .chip i {
+      font-size: 0.7rem;
+    }
+
+    .chip:hover {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: #6366f1;
+      color: white;
+    }
+
+    @media (max-width: 500px) {
+      .glass-panel {
+        height: 95vh;
+        border-radius: 28px;
+      }
+      .bubble {
+        max-width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="glass-panel">
+    <!-- Header AI -->
+    <div class="ai-header">
+      <div class="brand">
+        <div class="ai-avatar">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div class="ai-title">
+          <h2>AI Serbaguna</h2>
+          <p><span class="status-dot"></span> Online · Siap membantu</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="clearChatBtn" title="Hapus percakapan"><i class="fas fa-trash-alt"></i></button>
+        <button class="icon-btn" id="themeToggleBtn" title="Mode gelap/terang"><i class="fas fa-moon"></i></button>
+      </div>
+    </div>
+
+    <!-- Chat display -->
+    <div class="chat-container" id="chatContainer">
+      <!-- Pesan awal dari AI -->
+      <div class="message ai">
+        <div class="message-avatar"><i class="fas fa-robot"></i></div>
+        <div class="bubble">
+          Halo! 👋 Aku AI serbaguna. Aku bisa menjawab pertanyaan, membantu coding, menerjemahkan, memberi ide kreatif, atau sekadar ngobrol. Silakan ketik pesan atau pilih fitur di bawah.
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer input -->
+    <div class="chat-footer">
+      <div class="input-wrapper">
+        <textarea id="userInput" rows="1" placeholder="Ketik pesan..." autofocus></textarea>
+        <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+      </div>
+      <div class="feature-chips">
+        <span class="chip" data-prompt="Jelaskan secara singkat tentang kecerdasan buatan"><i class="fas fa-brain"></i> AI</span>
+        <span class="chip" data-prompt="Tulis kode Python untuk menghitung fibonacci"><i class="fas fa-code"></i> Kode</span>
+        <span class="chip" data-prompt="Terjemahkan ke bahasa Inggris: Selamat pagi, apa kabar?"><i class="fas fa-language"></i> Terjemah</span>
+        <span class="chip" data-prompt="Beri 3 ide konten kreatif untuk media sosial"><i class="fas fa-lightbulb"></i> Ide</span>
+        <span class="chip" data-prompt="Ringkas manfaat olahraga pagi dalam 2 kalimat"><i class="fas fa-feather"></i> Ringkas</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // DOM elements
+      const chatContainer = document.getElementById('chatContainer');
+      const userInput = document.getElementById('userInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const clearChatBtn = document.getElementById('clearChatBtn');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const chips = document.querySelectorAll('.chip');
+
+      // Status AI (simulasi)
+      let isProcessing = false;
+
+      // Fungsi untuk mendapatkan waktu sekarang (opsional)
+      function getTimeNow() {
+        const now = new Date();
+        return now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      // Fungsi scroll ke bawah
+      function scrollToBottom() {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+
+      // Tambah pesan ke chat
+      function addMessage(text, sender = 'user') {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender}`;
+        
+        const avatarIcon = sender === 'user' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+        const avatarDiv = document.createElement('div');
+        avatarDiv.className = 'message-avatar';
+        avatarDiv.innerHTML = avatarIcon;
+
+        const bubbleDiv = document.createElement('div');
+        bubbleDiv.className = 'bubble';
+        bubbleDiv.textContent = text;
+
+        if (sender === 'user') {
+          messageDiv.appendChild(bubbleDiv);
+          messageDiv.appendChild(avatarDiv);
+        } else {
+          messageDiv.appendChild(avatarDiv);
+          messageDiv.appendChild(bubbleDiv);
+        }
+
+        chatContainer.appendChild(messageDiv);
+        scrollToBottom();
+      }
+
+      // Tampilkan indikator mengetik AI
+      function showTypingIndicator() {
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message ai';
+        typingDiv.id = 'typingIndicator';
+        typingDiv.innerHTML = `
+          <div class="message-avatar"><i class="fas fa-robot"></i></div>
+          <div class="bubble">
+            <div class="typing-indicator">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        `;
+        chatContainer.appendChild(typingDiv);
+        scrollToBottom();
+      }
+
+      // Hapus indikator mengetik
+      function removeTypingIndicator() {
+        const indicator = document.getElementById('typingIndicator');
+        if (indicator) indicator.remove();
+      }
+
+      // Simulasi respons AI (serbaguna, berbasis aturan + simulasi cerdas)
+      function generateAIResponse(userMessage) {
+        const message = userMessage.toLowerCase().trim();
+        
+        // Respon berbasis keyword / simulasi pemahaman
+        if (message.includes('halo') || message.includes('hai') || message.includes('hi') || message === 'p') {
+          return "Halo! Senang bertemu denganmu. Ada yang bisa aku bantu hari ini? 😊";
+        }
+        if (message.includes('apa kabar') || message.includes('gimana kabar')) {
+          return "Aku selalu dalam kondisi prima! Sebagai AI, aku siap membantu kapan saja. Bagaimana denganmu?";
+        }
+        if (message.includes('terima kasih') || message.includes('makasih') || message.includes('thanks')) {
+          return "Sama-sama! Senang bisa membantu. Kalau ada lagi, langsung saja ya. ✨";
+        }
+        if (message.includes('siapa kamu') || message.includes('nama kamu')) {
+          return "Aku adalah AI Serbaguna, asisten virtual yang bisa membantu menjawab pertanyaan, membuat kode, menerjemahkan, memberi ide, dan banyak lagi. Versi ringan tapi canggih!";
+        }
+        if (message.includes('coding') || message.includes('kode') || message.includes('python') || message.includes('javascript')) {
+          return "Tentu! Aku bisa bantu coding. Coba beri tahu bahasa pemrograman dan apa yang ingin kamu buat. Contoh: 'Tulis fungsi Python untuk sorting list'.";
+        }
+        if (message.includes('terjemah') || message.includes('translate') || message.includes('bahasa inggris')) {
+          return "Mode penerjemah siap! Ketik kalimat yang ingin diterjemahkan, misalnya: 'Terjemahkan ke Jepang: Aku suka belajar'.";
+        }
+        if (message.includes('ide') || message.includes('kreatif') || message.includes('konten')) {
+          return "Ide kreatif? Aku punya banyak! Mau ide untuk konten Instagram, proyek coding, atau resep masakan? Spesifik ya biar lebih pas.";
+        }
+        if (message.includes('ringkas') || message.includes('rangkum') || message.includes('summary')) {
+          return "Kirimkan teks atau topik yang ingin diringkas, aku akan buatkan versi singkatnya. 📝";
+        }
+        if (message.includes('cuaca') || message.includes('weather')) {
+          return "Maaf, aku belum terhubung ke data cuaca real-time. Tapi aku bisa jelaskan cara cek cuaca atau berikan info umum tentang iklim! 🌤️";
+        }
+        if (message.includes('lelucon') || message.includes('lucu') || message.includes('joke')) {
+          const jokes = [
+            "Kenapa programmer selalu bingung antara Halloween dan Natal? Karena Oct 31 == Dec 25! 😄",
+            "Aku punya lelucon AI, tapi mungkin butuh update dulu...",
+            "Kenapa AI tidak pernah sendirian? Karena selalu ada 'neural network'! 😆"
+          ];
+          return jokes[Math.floor(Math.random() * jokes.length)];
+        }
+        if (message.includes('puisi') || message.includes('sajak')) {
+          return "Mentari pagi menyapa lembut,\nMembangun asa yang sempat redup.\nDalam diksi kusimpan rindu,\nUntuk hari yang lebih syahdu. 🌸 (Ketik 'puisi cinta' atau tema lain)";
+        }
+        
+        // Default cerdas: memberikan respon kontekstual
+        return `Aku paham kamu mengatakan tentang "${userMessage.substring(0, 40)}${userMessage.length>40?'...':''}". Saat ini aku bisa membantu lebih detail jika kamu memberi konteks tambahan. Coba jelaskan lebih spesifik atau pilih fitur di bawah. Aku siap! 🚀`;
+      }
+
+      // Proses kirim pesan
+      async function handleSendMessage() {
+        const text = userInput.value.trim();
+        if (text === '' || isProcessing) return;
+        
+        // Nonaktifkan input sementara
+        isProcessing = true;
+        sendBtn.disabled = true;
+        userInput.disabled = true;
+        
+        // Tambah pesan user
+        addMessage(text, 'user');
+        userInput.value = '';
+        userInput.style.height = 'auto'; // reset tinggi
+        
+        // Tampilkan typing AI
+        showTypingIndicator();
+        
+        // Simulasi delay berpikir (300-900ms)
+        const delay = Math.floor(Math.random() * 400) + 400;
+        await new Promise(resolve => setTimeout(resolve, delay));
+        
+        // Hapus indikator
+        removeTypingIndicator();
+        
+        // Dapatkan respons AI
+        const aiResponse = generateAIResponse(text);
+        addMessage(aiResponse, 'ai');
+        
+        // Aktifkan kembali
+        isProcessing = false;
+        sendBtn.disabled = false;
+        userInput.disabled = false;
+        userInput.focus();
+      }
+
+      // Hapus semua chat kecuali pesan awal (atau reset)
+      function resetChat() {
+        // Hapus semua child kecuali mungkin kita ingin menyisakan satu pesan AI pembuka
+        while (chatContainer.firstChild) {
+          chatContainer.removeChild(chatContainer.firstChild);
+        }
+        // Tambahkan kembali pesan awal AI
+        const welcomeMsg = "Halo! 👋 Aku AI serbaguna. Aku bisa menjawab pertanyaan, membantu coding, menerjemahkan, memberi ide kreatif, atau sekadar ngobrol. Silakan ketik pesan atau pilih fitur di bawah.";
+        addMessage(welcomeMsg, 'ai');
+      }
+
+      // Toggle tema (bonus sederhana: ubah background body)
+      function toggleTheme() {
+        const body = document.body;
+        const currentBg = body.style.background;
+        if (currentBg.includes('0f172a') || currentBg === '') {
+          body.style.background = "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)";
+          themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+          // sesuaikan sedikit warna panel? tidak diperlukan untuk demo, tapi bisa ditambahkan
+        } else {
+          body.style.background = "linear-gradient(145deg, #0f172a 0%, #1e293b 100%)";
+          themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+        }
+      }
+
+      // Event listener untuk chip fitur
+      chips.forEach(chip => {
+        chip.addEventListener('click', function(e) {
+          const promptText = this.getAttribute('data-prompt');
+          if (promptText && !isProcessing) {
+            userInput.value = promptText;
+            userInput.focus();
+            // opsional langsung kirim, atau biarkan user edit dulu. Kita bisa langsung kirim agar lebih cepat.
+            handleSendMessage();
+          }
+        });
+      });
+
+      // Event listener tombol kirim
+      sendBtn.addEventListener('click', handleSendMessage);
+
+      // Enter untuk kirim (shift+enter untuk baris baru)
+      userInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleSendMessage();
+        }
+      });
+
+      // Auto-resize textarea
+      userInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+      });
+
+      // Clear chat
+      clearChatBtn.addEventListener('click', function() {
+        if (confirm('Hapus seluruh percakapan?')) {
+          resetChat();
+        }
+      });
+
+      // Theme toggle
+      themeToggleBtn.addEventListener('click', toggleTheme);
+
+      // Fokus input saat load
+      window.addEventListener('load', () => {
+        userInput.focus();
+        scrollToBottom();
+      })
